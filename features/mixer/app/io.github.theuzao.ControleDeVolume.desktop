@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mixer
+Comment=Ajuste e amplifique o volume de aplicativos e saídas de áudio
+Exec=env controle-de-volume
+Icon=multimedia-volume-control
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;GTK;
+Keywords=volume;som;áudio;mixer;PipeWire;
