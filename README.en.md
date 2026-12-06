@@ -1,8 +1,10 @@
 # hyprland-features
 
-[Português (Brasil)](README.md) · **English** · [简体中文](README.zh-CN.md)
+[🇧🇷 Português (Brasil)](README.md) · **🇬🇧 English** · [🇨🇳 简体中文](README.zh-CN.md)
 
-A collection of tools and configuration for Hyprland. Each feature lives in its own directory with its source code, configuration, and installation instructions.
+A collection of tools and configuration for Hyprland. The first tool is Mixer, a PipeWire volume panel with per-app and per-output controls.
+
+[Install Mixer](features/mixer/README.en.md#installation)
 
 ## Features
 
@@ -14,6 +16,8 @@ A collection of tools and configuration for Hyprland. Each feature lives in its 
   <img src="features/mixer/screenshots/mixer.png" width="340" alt="Hyprland Mixer showing three apps with individual volume controls and vertical meters" />
 </p>
 
+⭐ If you find Mixer useful, consider [starring the project on GitHub](https://github.com/theuzao/hyprland-features).
+
 ## Repository layout
 
 ```text
@@ -24,5 +28,3 @@ features/
     ├── screenshots/  Interface screenshots
     └── install.sh    Installer for the current user
 ```
-
-Mixer is the first feature in the collection. Its [technical documentation](features/mixer/README.en.md) covers setup, controls, and PipeWire integration.

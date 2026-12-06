@@ -1,6 +1,6 @@
 # Mixer
 
-[Coleção](../../README.md) · **Português (Brasil)** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+[Coleção](../../README.md) · **🇧🇷 Português (Brasil)** · [🇬🇧 English](README.en.md) · [🇨🇳 简体中文](README.zh-CN.md)
 
 Mixer de áudio para Hyprland com interface GTK 4, controle de **0 a 200%** e medidores de pico em tempo real. Abra o painel com **Windows + A**.
 

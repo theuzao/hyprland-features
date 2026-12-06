@@ -1,8 +1,10 @@
 # hyprland-features
 
-**Português (Brasil)** · [English](README.en.md) · [简体中文](README.zh-CN.md)
+**🇧🇷 Português (Brasil)** · [🇬🇧 English](README.en.md) · [🇨🇳 简体中文](README.zh-CN.md)
 
-Coleção de ferramentas e configurações para o Hyprland. Cada recurso tem seu próprio diretório, com código, configuração e instruções de instalação.
+Coleção de ferramentas e configurações para o Hyprland. O primeiro recurso é o Mixer, um painel de controle de volume por aplicativo e por saída para PipeWire.
+
+[Instalar o Mixer](features/mixer/README.md#instalação)
 
 ## Recursos
 
@@ -14,6 +16,8 @@ Coleção de ferramentas e configurações para o Hyprland. Cada recurso tem seu
   <img src="features/mixer/screenshots/mixer.png" width="340" alt="Mixer no Hyprland com três aplicativos, volumes individuais e medidores verticais" />
 </p>
 
+⭐ Se o Mixer foi útil para você, considere [dar uma estrela ao projeto no GitHub](https://github.com/theuzao/hyprland-features).
+
 ## Estrutura
 
 ```text
@@ -24,5 +28,3 @@ features/
     ├── screenshots/  Capturas da interface
     └── install.sh    Instalação para o usuário atual
 ```
-
-O Mixer é o primeiro recurso da coleção. A [documentação técnica](features/mixer/README.md) cobre instalação, atalhos e a integração com o PipeWire.

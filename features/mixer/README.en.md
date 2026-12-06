@@ -1,6 +1,6 @@
 # Mixer
 
-[Feature collection](../../README.en.md) · [Português (Brasil)](README.md) · **English** · [简体中文](README.zh-CN.md)
+[Feature collection](../../README.en.md) · [🇧🇷 Português (Brasil)](README.md) · **🇬🇧 English** · [🇨🇳 简体中文](README.zh-CN.md)
 
 A Hyprland audio mixer with a GTK 4 interface, **0–200%** volume controls, and real-time peak meters. Open the panel with **Windows + A**.
 

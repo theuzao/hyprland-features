@@ -1,6 +1,6 @@
 # Mixer
 
-[功能集合](../../README.zh-CN.md) · [Português (Brasil)](README.md) · [English](README.en.md) · **简体中文**
+[功能集合](../../README.zh-CN.md) · [🇧🇷 Português (Brasil)](README.md) · [🇬🇧 English](README.en.md) · **🇨🇳 简体中文**
 
 适用于 Hyprland 的音量混音器，使用 GTK 4 界面，提供 **0–200%** 音量调节和实时峰值电平表。按 **Windows + A** 打开面板。
 
