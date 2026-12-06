@@ -25,6 +25,8 @@
 | 显示器图标 | 打开输出设备列表。选择设备后，点击 **Tornar padrão** 可将其设为系统默认输出。 |
 | 星形图标 | 开启或关闭所选输出设备的音频增强。 |
 
+当 Spotify 直接使用 PipeWire 并提供 MPRIS 音量控制时，Mixer 会调节 Spotify 内部音量，使其在切换曲目后保持不变。此模式下 Spotify 的音量上限为 100%。
+
 ## 安装
 
 参考测试环境为 Hyprland 0.56、GTK 4.22、libadwaita 1.9 和 PipeWire 1.6。Mixer 使用 Python 3、PyGObject、Pycairo、GioUnix、`gtk-launch`、`pactl`、`pacat`、`pw-cli` 和 `pw-dump`，并要求 `pipewire-pulse` 正在运行。

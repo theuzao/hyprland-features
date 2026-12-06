@@ -25,6 +25,8 @@ Capturas do aplicativo com dados de demonstração.
 | Monitor | Abre a lista de saídas. Use **Tornar padrão** para aplicar a seleção ao sistema. |
 | Estrela | Liga ou desliga **Melhorar áudio** na saída selecionada. |
 
+Quando o Spotify usa PipeWire diretamente e oferece controle via MPRIS, o Mixer ajusta o volume interno do Spotify para mantê-lo entre faixas. Nesse modo, o controle do Spotify vai até 100%.
+
 ## Instalação
 
 Ambiente de referência testado com Hyprland 0.56, GTK 4.22, libadwaita 1.9 e PipeWire 1.6. A aplicação usa Python 3, PyGObject, Pycairo, GioUnix, `gtk-launch`, `pactl`, `pacat`, `pw-cli` e `pw-dump`, com `pipewire-pulse` em execução.

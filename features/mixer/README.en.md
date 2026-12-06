@@ -25,6 +25,8 @@ Screenshots show the running app with sample data.
 | Monitor | Opens the output list. Use **Tornar padrão** to set the selected output as the system default. |
 | Star | Toggles audio enhancement for the selected output. |
 
+When Spotify uses PipeWire directly and exposes MPRIS volume control, Mixer adjusts Spotify's own volume so it carries across tracks. Spotify's slider goes up to 100% in this mode.
+
 ## Installation
 
 The reference setup was tested with Hyprland 0.56, GTK 4.22, libadwaita 1.9, and PipeWire 1.6. The app uses Python 3, PyGObject, Pycairo, GioUnix, `gtk-launch`, `pactl`, `pacat`, `pw-cli`, and `pw-dump`, with `pipewire-pulse` running.
