@@ -16,8 +16,6 @@
   <img src="features/mixer/screenshots/mixer.png" width="340" alt="Hyprland Mixer 界面，显示三个应用各自的音量控件和垂直电平表" />
 </p>
 
-⭐ 如果 Mixer 对你有帮助，欢迎[在 GitHub 上为项目点亮星标](https://github.com/theuzao/hyprland-features)。
-
 ## 目录结构
 
 ```text

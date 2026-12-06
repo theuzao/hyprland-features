@@ -16,8 +16,6 @@ A collection of tools and configuration for Hyprland. The first tool is Mixer, a
   <img src="features/mixer/screenshots/mixer.png" width="340" alt="Hyprland Mixer showing three apps with individual volume controls and vertical meters" />
 </p>
 
-⭐ If you find Mixer useful, consider [starring the project on GitHub](https://github.com/theuzao/hyprland-features).
-
 ## Repository layout
 
 ```text

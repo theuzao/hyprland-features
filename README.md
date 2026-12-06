@@ -16,8 +16,6 @@ Coleção de ferramentas e configurações para o Hyprland. O primeiro recurso �
   <img src="features/mixer/screenshots/mixer.png" width="340" alt="Mixer no Hyprland com três aplicativos, volumes individuais e medidores verticais" />
 </p>
 
-⭐ Se o Mixer foi útil para você, considere [dar uma estrela ao projeto no GitHub](https://github.com/theuzao/hyprland-features).
-
 ## Estrutura
 
 ```text
