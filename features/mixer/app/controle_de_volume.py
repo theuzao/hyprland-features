@@ -5,16 +5,16 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from math import tau
+from math import isfinite, tau
 
 import cairo
 import gi
 
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
-from audio_enhancement import AudioNode, enhancement_enabled, set_enhancement
+from audio_enhancement import AudioNode, enhancement_enabled, node_state, run_pipewire, set_enhancement
 from audio_meter import LevelMeter, PeakMonitor
 from desktop_integration import app_icons, app_key
 
@@ -23,8 +23,6 @@ NORMAL_VOLUME = 65536
 MAX_PERCENT = 200
 APPLICATION_ID = "io.github.theuzao.ControleDeVolume"
 PACT_ENV = {**os.environ, "LC_ALL": "C"}
-SPOTIFY_BUS_NAME = "org.mpris.MediaPlayer2.spotify"
-MPRIS_PLAYER = "org.mpris.MediaPlayer2.Player"
 
 
 def pactl(*args):
@@ -34,33 +32,37 @@ def pactl(*args):
     ).stdout
 
 
-def spotify_volume_call(method, parameters, reply_type):
-    return Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
-        SPOTIFY_BUS_NAME, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", method,
-        parameters, GLib.VariantType.new(reply_type), Gio.DBusCallFlags.NO_AUTO_START, 500, None,
-    )
-
-
-def read_spotify_volume():
-    try:
-        reply = spotify_volume_call("Get", GLib.Variant("(ss)", (MPRIS_PLAYER, "Volume")), "(v)")
-    except GLib.Error:
-        return None
-    volume, = reply.unpack()
-    return round(volume * 100) if isinstance(volume, float) and 0 <= volume <= 1 else None
-
-
-def set_spotify_volume(percent):
-    value = GLib.Variant("d", min(percent, 100) / 100)
-    spotify_volume_call("Set", GLib.Variant("(ssv)", (MPRIS_PLAYER, "Volume", value)), "()")
-
-
-def is_native_spotify(props):
-    return (
+def spotify_node(props, serial):
+    if (
         props.get("application.name") == "Spotify"
         and props.get("node.name") == "spotify"
         and props.get("client.api") != "pipewire-pulse"
-    )
+        and props.get("object.id") is not None
+    ):
+        return AudioNode(str(props["object.id"]), str(props.get("object.serial", serial)), "spotify", "Stream/Output/Audio")
+    return None
+
+
+def read_stream_gain(node):
+    try:
+        info = node_state(node)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if info is not None:
+        for props in info.get("params", {}).get("Props", ()):
+            gain = props.get("volume")
+            if isinstance(gain, (int, float)) and isfinite(gain) and gain >= 0:
+                return gain
+    return None
+
+
+def set_stream_gain(node, percent):
+    if node_state(node) is None:
+        raise RuntimeError("O fluxo de áudio foi encerrado.")
+    # PipeWire's scalar gain stays independent of Spotify's channel volumes.
+    # Convert the PulseAudio percentage to PipeWire's linear amplitude.
+    gain = (percent / 100) ** 3
+    run_pipewire("pw-cli", "set-param", node.id, "Props", json.dumps({"volume": gain}))
 
 
 @dataclass(frozen=True)
@@ -76,7 +78,7 @@ class AudioControl:
     node: AudioNode | None = None
     application: str = ""
     monitor_source: str = ""
-    spotify_percent: int | None = None
+    stream_gain: float | None = None
 
     @property
     def key(self):
@@ -84,6 +86,8 @@ class AudioControl:
 
     @property
     def percent(self):
+        if self.stream_gain is not None:
+            return round(self.stream_gain ** (1 / 3) * 100)
         return round(max(self.channels, default=0) * 100 / NORMAL_VOLUME)
 
 
@@ -98,12 +102,6 @@ class PlaybackApp:
     @property
     def icons(self):
         return self.streams[0].icons
-
-    @property
-    def spotify_percent(self):
-        if all(stream.spotify_percent is not None for stream in self.streams):
-            return self.streams[0].spotify_percent
-        return None
 
 
 def playback_apps(streams):
@@ -126,9 +124,6 @@ def read_audio(selected_output=None):
     sinks = json.loads(pactl("--format=json", "list", "sinks"))
     default_sink = pactl("get-default-sink").strip() if sinks else ""
     inputs = json.loads(pactl("--format=json", "list", "sink-inputs"))
-    spotify_percent = None
-    if any(is_native_spotify(item.get("properties", {})) for item in inputs):
-        spotify_percent = read_spotify_volume()
     monitor_sources = {item["index"]: item.get("monitor_source", "") for item in sinks}
     outputs = [
         AudioControl(
@@ -151,11 +146,13 @@ def read_audio(selected_output=None):
         media = props.get("media.name") or ""
         title = app_name or binary or media or props.get("node.name") or "Fluxo de áudio"
         index = str(item["index"])
+        node = spotify_node(props, index)
         streams.append(AudioControl(
             "sink-input", index, index, title, app_icons(props, title), item["mute"], channel_volumes(item),
+            node=node,
             application=app_key(props.get("application.id") or app_name or binary or "") or index,
             monitor_source=monitor_sources.get(item.get("sink"), ""),
-            spotify_percent=spotify_percent if is_native_spotify(props) else None,
+            stream_gain=read_stream_gain(node) if node else None,
         ))
     outputs.sort(key=lambda item: (not item.is_default, item.title.casefold()))
     streams.sort(key=lambda item: (item.title.casefold(), item.identity))
@@ -401,8 +398,7 @@ class AppStrip(Gtk.FlowBoxChild):
         self.scale.update_property([Gtk.AccessibleProperty.LABEL], [volume_label])
         self.gain.update_property([Gtk.AccessibleProperty.LABEL], [f"Voltar a 100% no {app.title}"])
         self.update_mute(all(stream.muted for stream in app.streams))
-        spotify_percent = app.spotify_percent
-        adjustable = spotify_percent is not None or any(stream.channels for stream in app.streams)
+        adjustable = any(stream.stream_gain is not None or stream.channels for stream in app.streams)
         self.scale.set_sensitive(adjustable)
         self.gain.set_sensitive(adjustable)
         if not self.volume_timer:
@@ -410,9 +406,8 @@ class AppStrip(Gtk.FlowBoxChild):
                 if any(stream.channels):
                     self.balance[stream.target] = stream.channels
             self.balance = {stream.target: self.balance.get(stream.target, stream.channels) for stream in app.streams}
-            percent = spotify_percent if spotify_percent is not None else max(stream.percent for stream in app.streams)
+            percent = max(stream.percent for stream in app.streams)
             self.syncing = True
-            self.scale.set_range(0, 100 if spotify_percent is not None else MAX_PERCENT)
             self.scale.set_value(percent)
             self.syncing = False
             self.show_level(percent)
@@ -449,14 +444,13 @@ class AppStrip(Gtk.FlowBoxChild):
     def commit_volume(self):
         self.volume_timer = 0
         percent = round(self.scale.get_value())
-        if self.app.spotify_percent is not None:
-            # Spotify reapplies its own volume when it starts the next track.
-            self.mixer.queue_audio_write(set_spotify_volume, percent)
-            return GLib.SOURCE_REMOVE
         self.mixer.write_many([
             ("set-sink-input-volume", stream.target, *scaled_volumes(self.balance.get(stream.target, stream.channels), percent))
-            for stream in self.app.streams if stream.channels
+            for stream in self.app.streams if stream.stream_gain is None and stream.channels
         ])
+        for stream in self.app.streams:
+            if stream.stream_gain is not None:
+                self.mixer.queue_audio_write(set_stream_gain, stream.node, percent)
         return GLib.SOURCE_REMOVE
 
     def close(self, flush=False):
@@ -711,7 +705,7 @@ class MixerWindow(Adw.ApplicationWindow):
         self.apps.set_max_children_per_line(max(1, min(4, len(applications))))
         for key in self.app_strips.keys() - applications.keys():
             strip = self.app_strips.pop(key)
-            strip.close(flush=strip.app.spotify_percent is not None)
+            strip.close()
             self.apps.remove(strip)
         for key, app in applications.items():
             strip = self.app_strips.get(key)
@@ -774,7 +768,7 @@ class MixerWindow(Adw.ApplicationWindow):
             return
         try:
             future.result()
-        except (OSError, subprocess.SubprocessError, GLib.Error) as error:
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as error:
             print(getattr(error, "stderr", None) or error, file=sys.stderr)
             self.toasts.add_toast(Adw.Toast(title="Não foi possível alterar o áudio."))
         self.refresh()

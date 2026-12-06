@@ -25,7 +25,7 @@ Screenshots show the running app with sample data.
 | Monitor | Opens the output list. Use **Tornar padrão** to set the selected output as the system default. |
 | Star | Toggles audio enhancement for the selected output. |
 
-When Spotify uses PipeWire directly and exposes MPRIS volume control, Mixer adjusts Spotify's own volume so it carries across tracks. Spotify's slider goes up to 100% in this mode.
+When Spotify uses PipeWire directly, Mixer adjusts the stream gain. This adjustment is independent of Spotify's own volume and the output volume, and carries across track changes.
 
 ## Installation
 

@@ -25,7 +25,7 @@ Capturas do aplicativo com dados de demonstração.
 | Monitor | Abre a lista de saídas. Use **Tornar padrão** para aplicar a seleção ao sistema. |
 | Estrela | Liga ou desliga **Melhorar áudio** na saída selecionada. |
 
-Quando o Spotify usa PipeWire diretamente e oferece controle via MPRIS, o Mixer ajusta o volume interno do Spotify para mantê-lo entre faixas. Nesse modo, o controle do Spotify vai até 100%.
+Quando o Spotify usa PipeWire diretamente, o Mixer ajusta o ganho do fluxo. Esse ajuste é independente do volume interno do Spotify e do volume da saída e se mantém na troca de faixa.
 
 ## Instalação
 

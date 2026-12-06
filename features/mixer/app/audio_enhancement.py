@@ -34,6 +34,7 @@ class AudioNode:
     id: str
     serial: str
     name: str
+    media_class: str = "Audio/Sink"
 
 
 def run_pipewire(*command):
@@ -47,7 +48,7 @@ def node_state(node):
         props = info.get("props") or {}
         if (
             str(item.get("id")) == node.id and str(props.get("object.serial")) == node.serial
-            and props.get("node.name") == node.name and props.get("media.class") == "Audio/Sink"
+            and props.get("node.name") == node.name and props.get("media.class") == node.media_class
         ):
             return info
     return None
