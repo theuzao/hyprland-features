@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+Comment=Acompanhe CPU, memória e processos, finalize tarefas e libere espaço
+Exec=env monitor-de-cpu
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;GTK;
+Keywords=cpu;processos;memória;desempenho;limpeza;cache;monitor;
