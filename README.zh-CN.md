@@ -15,10 +15,11 @@
 | [Wasting](features/wasting/README.zh-CN.md) | 按网站、标签页与应用统计的焦点时长，带网站图标与短视频分类。 | GTK 4、Hyprland IPC、**Windows + T** |
 
 <table>
-  <tr><th>Mixer</th><th>Monitor</th></tr>
+  <tr><th>Mixer</th><th>Monitor</th><th>Wasting</th></tr>
   <tr>
-    <td><img src="features/mixer/screenshots/mixer.png" width="330" alt="Hyprland Mixer 界面，显示三个应用各自的音量控件和垂直电平表" /></td>
-    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="400" alt="Hyprland 上的 Monitor：点阵式 CPU 占用、频率、温度与内存" /></td>
+    <td><img src="features/mixer/screenshots/mixer.png" width="260" alt="Hyprland Mixer 界面，显示三个应用各自的音量控件和垂直电平表" /></td>
+    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="280" alt="Hyprland 上的 Monitor：点阵式 CPU 占用、频率、温度与内存" /></td>
+    <td><img src="features/wasting/screenshots/hoje.png" width="280" alt="Hyprland 上的 Wasting：当天的屏幕时间与网站列表" /></td>
   </tr>
 </table>
 

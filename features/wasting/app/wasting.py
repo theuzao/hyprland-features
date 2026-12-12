@@ -8,7 +8,7 @@ import gi
 
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gdk, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -58,6 +58,27 @@ def pretty_name(name):
     return name
 
 
+DESKTOP_ICONS = {}
+
+
+def desktop_icon(klass):
+    """Ícone declarado pela entrada .desktop do aplicativo, casada pela classe da janela."""
+    if not DESKTOP_ICONS:
+        for info in Gio.AppInfo.get_all():
+            if not isinstance(info, Gio.DesktopAppInfo):
+                continue
+            icon = info.get_icon()
+            if icon is None:
+                continue
+            name = icon.to_string()
+            identifier = (info.get_id() or "").removesuffix(".desktop").lower()
+            wm_class = (info.get_startup_wm_class() or "").lower()
+            for key in (identifier, wm_class):
+                if key:
+                    DESKTOP_ICONS.setdefault(key, name)
+    return DESKTOP_ICONS.get(klass.lower())
+
+
 def site_icon(name, size=22):
     """Favicon do site, ou o ícone do aplicativo quando o foco não foi no navegador."""
     path = favicons.icon_path(name)
@@ -65,9 +86,12 @@ def site_icon(name, size=22):
         image = Gtk.Image.new_from_file(path)
     else:
         theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
-        candidates = (name, name.lower(), name.split(".")[-1].lower(), "application-x-executable")
-        chosen = next((item for item in candidates if theme.has_icon(item)), "application-x-executable")
-        image = Gtk.Image.new_from_icon_name(chosen)
+        candidates = (desktop_icon(name), name, name.lower(), name.split(".")[-1].lower())
+        chosen = next(
+            (item for item in candidates if item and (theme.has_icon(item) or os.path.exists(item))),
+            "application-x-executable",
+        )
+        image = Gtk.Image.new_from_file(chosen) if os.path.exists(chosen) else Gtk.Image.new_from_icon_name(chosen)
     image.set_pixel_size(size)
     frame = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
     frame.add_css_class("icon-frame")

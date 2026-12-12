@@ -7,10 +7,11 @@ A Hyprland task manager with a GTK 4 interface: per-core CPU usage, memory, a pr
 Large numbers, graphs, and bars are drawn as dot matrices in black and white, with red reserved for what needs attention: the activity dot, a core above 85%, and force quit.
 
 <table>
-  <tr><th>Desempenho</th><th>Processos</th></tr>
+  <tr><th>Performance</th><th>Processes</th><th>Cleanup</th></tr>
   <tr>
-    <td><img src="screenshots/desempenho.png" width="400" alt="Performance panel with dot-matrix CPU usage, clock speed, temperature, and memory" /></td>
-    <td><img src="screenshots/processos.png" width="400" alt="Process list grouped by program, marking the top CPU and memory users" /></td>
+    <td><img src="screenshots/desempenho.png" width="280" alt="Performance panel with dot-matrix CPU usage, clock speed, temperature, and memory" /></td>
+    <td><img src="screenshots/processos.png" width="280" alt="Process list grouped by program, marking the top CPU and memory users" /></td>
+    <td><img src="screenshots/limpeza.png" width="280" alt="Cleanup page with RAM cache and system logs, showing the selected total" /></td>
   </tr>
 </table>
 

@@ -15,10 +15,11 @@ Coleção de ferramentas e configurações para o Hyprland. Hoje traz o Mixer, p
 | [Wasting](features/wasting/README.md) | Tempo em foco por site, aba e aplicativo, com favicon e recorte de vídeo curto. | GTK 4, Hyprland IPC, **Windows + T** |
 
 <table>
-  <tr><th>Mixer</th><th>Monitor</th></tr>
+  <tr><th>Mixer</th><th>Monitor</th><th>Wasting</th></tr>
   <tr>
-    <td><img src="features/mixer/screenshots/mixer.png" width="330" alt="Mixer no Hyprland com três aplicativos, volumes individuais e medidores verticais" /></td>
-    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="400" alt="Monitor no Hyprland com uso da CPU em matriz de pontos, velocidade, temperatura e memória" /></td>
+    <td><img src="features/mixer/screenshots/mixer.png" width="260" alt="Mixer no Hyprland com três aplicativos, volumes individuais e medidores verticais" /></td>
+    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="280" alt="Monitor no Hyprland com uso da CPU em matriz de pontos, velocidade, temperatura e memória" /></td>
+    <td><img src="features/wasting/screenshots/hoje.png" width="280" alt="Wasting no Hyprland com o tempo em tela do dia e a lista de sites" /></td>
   </tr>
 </table>
 

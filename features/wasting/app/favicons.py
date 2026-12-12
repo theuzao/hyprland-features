@@ -49,7 +49,7 @@ def fetch(path, site):
     except sqlite3.Error:
         return None
     try:
-        for pattern in (f"https://{site}/%", f"https://www.{site}/%", f"%//{site}/%", f"%{site}%"):
+        for pattern in (f"https://{site}/%", f"https://www.{site}/%", f"%//{site}/%", f"%//%.{site}/%"):
             row = connection.execute(sql, (pattern,)).fetchone()
             if row and row[0]:
                 return bytes(row[0])
@@ -62,7 +62,8 @@ def fetch(path, site):
 
 def icon_path(site):
     """Devolve o PNG do favicon em cache, ou None quando nenhum navegador tem o ícone."""
-    if not site or "/" in site:
+    # Sem ponto não é domínio: é classe de janela, e buscar favicon para ela traz o ícone errado.
+    if not site or "/" in site or "." not in site or " " in site:
         return None
     os.makedirs(ICON_DIR, exist_ok=True)
     cached = os.path.join(ICON_DIR, f"{site}.png")

@@ -5,10 +5,11 @@
 记录在 Hyprland 上每个网站、标签页与应用获得焦点的时长。只呈现信息：没有目标、没有限制、没有提醒。按 **Windows + T** 打开。
 
 <table>
-  <tr><th>今天</th><th>某个网站的标签页</th></tr>
+  <tr><th>今天</th><th>某个网站的标签页</th><th>七天</th></tr>
   <tr>
-    <td><img src="screenshots/hoje.png" width="400" alt="当天的屏幕时间、按形式的划分，以及带网站图标的列表" /></td>
-    <td><img src="screenshots/abas.png" width="400" alt="展开一个网站后显示每个标签页的时长" /></td>
+    <td><img src="screenshots/hoje.png" width="280" alt="当天的屏幕时间、按形式的划分，以及带网站图标的列表" /></td>
+    <td><img src="screenshots/abas.png" width="280" alt="展开一个网站后显示每个标签页的时长与地址" /></td>
+    <td><img src="screenshots/sete-dias.png" width="280" alt="同样的数据在七天视图中，每天一根柱子" /></td>
   </tr>
 </table>
 

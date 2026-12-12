@@ -5,10 +5,11 @@
 How long each site, tab, and app held focus on Hyprland. Just the information: no goals, no limits, no alerts. Open it with **Windows + T**.
 
 <table>
-  <tr><th>Today</th><th>Tabs of one site</th></tr>
+  <tr><th>Today</th><th>Tabs of one site</th><th>7 days</th></tr>
   <tr>
-    <td><img src="screenshots/hoje.png" width="400" alt="Screen time for the day, split by format, and the site list with favicons" /></td>
-    <td><img src="screenshots/abas.png" width="400" alt="One site expanded to show the time of each tab" /></td>
+    <td><img src="screenshots/hoje.png" width="280" alt="Screen time for the day, split by format, and the site list with favicons" /></td>
+    <td><img src="screenshots/abas.png" width="280" alt="One site expanded, with the time and address of each tab" /></td>
+    <td><img src="screenshots/sete-dias.png" width="280" alt="The same reading over the seven-day range, one bar per day" /></td>
   </tr>
 </table>
 

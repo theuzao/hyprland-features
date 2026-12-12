@@ -5,10 +5,11 @@
 Quanto tempo cada site, aba e aplicativo ficou em foco no Hyprland. Só a informação: sem metas, sem limites, sem alertas. Abra com **Windows + T**.
 
 <table>
-  <tr><th>Hoje</th><th>Abas de um site</th></tr>
+  <tr><th>Hoje</th><th>Abas de um site</th><th>7 dias</th></tr>
   <tr>
-    <td><img src="screenshots/hoje.png" width="400" alt="Tempo em tela do dia, divisão por formato e lista de sites com favicon" /></td>
-    <td><img src="screenshots/abas.png" width="400" alt="Um site expandido mostrando o tempo de cada aba" /></td>
+    <td><img src="screenshots/hoje.png" width="280" alt="Tempo em tela do dia, divisão por formato e lista de sites com favicon" /></td>
+    <td><img src="screenshots/abas.png" width="280" alt="Um site expandido com o tempo de cada aba e o endereço de cada uma" /></td>
+    <td><img src="screenshots/sete-dias.png" width="280" alt="A mesma leitura na janela de sete dias, com uma barra por dia" /></td>
   </tr>
 </table>
 

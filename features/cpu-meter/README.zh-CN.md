@@ -7,10 +7,11 @@
 大号数字、图表与进度条均以点阵绘制，整体为黑白配色，红色只用于需要注意的地方：活动指示点、占用超过 85% 的核心，以及强制结束。
 
 <table>
-  <tr><th>Desempenho</th><th>Processos</th></tr>
+  <tr><th>性能</th><th>进程</th><th>清理</th></tr>
   <tr>
-    <td><img src="screenshots/desempenho.png" width="400" alt="性能页面：点阵式 CPU 占用、频率、温度与内存" /></td>
-    <td><img src="screenshots/processos.png" width="400" alt="按程序分组的进程列表，并标出 CPU 与内存占用最高的项" /></td>
+    <td><img src="screenshots/desempenho.png" width="280" alt="性能页面：点阵式 CPU 占用、频率、温度与内存" /></td>
+    <td><img src="screenshots/processos.png" width="280" alt="按程序分组的进程列表，并标出 CPU 与内存占用最高的项" /></td>
+    <td><img src="screenshots/limpeza.png" width="280" alt="清理页面：内存缓存与系统日志，并显示已选总量" /></td>
   </tr>
 </table>
 

@@ -15,10 +15,11 @@ A collection of tools and configuration for Hyprland. It ships Mixer, a PipeWire
 | [Wasting](features/wasting/README.en.md) | Focus time per site, tab, and app, with favicons and a short-video cut. | GTK 4, Hyprland IPC, **Windows + T** |
 
 <table>
-  <tr><th>Mixer</th><th>Monitor</th></tr>
+  <tr><th>Mixer</th><th>Monitor</th><th>Wasting</th></tr>
   <tr>
-    <td><img src="features/mixer/screenshots/mixer.png" width="330" alt="Hyprland Mixer showing three apps with individual volume controls and vertical meters" /></td>
-    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="400" alt="Monitor on Hyprland with dot-matrix CPU usage, clock speed, temperature, and memory" /></td>
+    <td><img src="features/mixer/screenshots/mixer.png" width="260" alt="Hyprland Mixer showing three apps with individual volume controls and vertical meters" /></td>
+    <td><img src="features/cpu-meter/screenshots/desempenho.png" width="280" alt="Monitor on Hyprland with dot-matrix CPU usage, clock speed, temperature, and memory" /></td>
+    <td><img src="features/wasting/screenshots/hoje.png" width="280" alt="Wasting on Hyprland with the day's screen time and the site list" /></td>
   </tr>
 </table>
 
