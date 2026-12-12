@@ -87,7 +87,9 @@ class Store:
             """SELECT CASE WHEN site = '' THEN app ELSE site END AS name,
                       SUM(ended - started) AS seconds,
                       MAX(kind) AS kind,
-                      COUNT(*) AS visits
+                      COUNT(*) AS visits,
+                      MIN(started) AS first_seen,
+                      MAX(ended) AS last_seen
                FROM focus WHERE started >= ? AND started < ?
                GROUP BY name ORDER BY seconds DESC LIMIT ?""",
             (start, end, limit),
@@ -121,7 +123,8 @@ class Store:
 
     def titles_of(self, name, start, end, limit=12):
         return self.connection.execute(
-            """SELECT title, SUM(ended - started) AS seconds, MAX(url) AS url, COUNT(*) AS visits
+            """SELECT title, SUM(ended - started) AS seconds, MAX(url) AS url, COUNT(*) AS visits,
+                      MIN(started) AS first_seen, MAX(ended) AS last_seen
                FROM focus WHERE started >= ? AND started < ?
                  AND (site = ? OR (site = '' AND app = ?))
                GROUP BY title ORDER BY seconds DESC LIMIT ?""",

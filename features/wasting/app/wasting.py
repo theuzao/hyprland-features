@@ -2,7 +2,7 @@
 """Wasting: quanto tempo cada site, aba e aplicativo ficou em foco. Só a informação."""
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import gi
 
@@ -42,6 +42,44 @@ def format_span(seconds):
     if minutes:
         return f"{minutes}min {secs:02d}s"
     return f"{secs}s"
+
+
+def clock(moment):
+    return datetime.fromtimestamp(moment).strftime("%H:%M")
+
+
+def day_prefix(moment):
+    """Só nomeia o dia quando o acesso não foi hoje."""
+    day = date.fromtimestamp(moment)
+    today = date.today()
+    if day == today:
+        return ""
+    if day == today - timedelta(days=1):
+        return "ontem "
+    return f"{WEEKDAYS[day.weekday()]} "
+
+
+def format_window(first_seen, last_seen, visits=1):
+    """Do primeiro ao último acesso, com o dia quando a janela passa da meia-noite."""
+    if not first_seen or not last_seen:
+        return ""
+    count = f"{visits}× " if visits > 1 else ""
+    if date.fromtimestamp(first_seen) == date.fromtimestamp(last_seen):
+        return f"{count}{day_prefix(first_seen)}{clock(first_seen)}–{clock(last_seen)}"
+    return f"{count}{day_prefix(first_seen)}{clock(first_seen)} → {day_prefix(last_seen)}{clock(last_seen)}"
+
+
+def value_stack(seconds, when):
+    """Tempo somado e, abaixo, o horário em que esse tempo aconteceu."""
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1, valign=Gtk.Align.CENTER)
+    value = Gtk.Label(label=format_span(seconds), xalign=1)
+    value.add_css_class("row-value")
+    box.append(value)
+    if when:
+        clock_label = Gtk.Label(label=when, xalign=1)
+        clock_label.add_css_class("row-clock")
+        box.append(clock_label)
+    return box
 
 
 def clean_label(title):
@@ -131,8 +169,12 @@ def heading(title, subtitle=""):
 
 
 class SiteRow(Adw.ExpanderRow):
-    def __init__(self, page, name, seconds, kind, visits, share):
-        super().__init__(title=pretty_name(name), subtitle=f"{visits} aberturas · {share:.0f}% do tempo")
+    def __init__(self, page, name, seconds, kind, visits, share, first_seen=None, last_seen=None):
+        window = format_window(first_seen, last_seen)
+        subtitle = f"{visits} aberturas · {share:.0f}% do tempo"
+        if window:
+            subtitle += f" · {window}"
+        super().__init__(title=pretty_name(name), subtitle=subtitle)
         self.page = page
         self.name = name
         self.loaded = False
@@ -142,9 +184,7 @@ class SiteRow(Adw.ExpanderRow):
             tag.add_css_class("tag")
             tag.add_css_class("tag-short" if kind == "curto" else "tag-video")
             self.add_suffix(tag)
-        value = Gtk.Label(label=format_span(seconds), valign=Gtk.Align.CENTER)
-        value.add_css_class("row-value")
-        self.add_suffix(value)
+        self.add_suffix(value_stack(seconds, clock(last_seen) if last_seen else ""))
         self.connect("notify::expanded", self.on_expanded)
 
     def on_expanded(self, *_args):
@@ -152,11 +192,14 @@ class SiteRow(Adw.ExpanderRow):
             return
         self.loaded = True
         for row in self.page.titles_of(self.name):
-            line = Adw.ActionRow(title=clean_label(row["title"]), subtitle=row["url"] or "")
+            # Títulos e URLs trazem & e <, que a linha leria como marcação.
+            line = Adw.ActionRow(use_markup=False)
+            line.set_title(clean_label(row["title"]))
+            line.set_subtitle(row["url"] or "")
             line.add_css_class("title-row")
-            value = Gtk.Label(label=format_span(row["seconds"]), valign=Gtk.Align.CENTER)
-            value.add_css_class("row-value")
-            line.add_suffix(value)
+            line.add_suffix(value_stack(
+                row["seconds"], format_window(row["first_seen"], row["last_seen"], row["visits"]),
+            ))
             self.add_row(line)
 
 
@@ -332,7 +375,10 @@ class WastingWindow(Adw.ApplicationWindow):
         rows = self.store.by_site(start, end)
         for row in rows:
             share = row["seconds"] * 100 / total if total else 0
-            self.list.append(SiteRow(self, row["name"], row["seconds"], row["kind"], row["visits"], share))
+            self.list.append(SiteRow(
+                self, row["name"], row["seconds"], row["kind"], row["visits"], share,
+                row["first_seen"], row["last_seen"],
+            ))
         first = self.store.first_day()
         self.status.set_label(
             f"{len(rows)} itens · dados locais desde {first.strftime('%d/%m/%Y')}"
@@ -397,6 +443,7 @@ STYLE = """
 .icon-frame { background: #ffffff; border-radius: 12px; padding: 7px;
               box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
 .row-value { font-size: 0.92em; font-weight: 650; color: #0f172a; padding: 0 6px; }
+.row-clock { font-size: 0.74em; color: #64748b; padding: 0 6px; }
 .tag { border-radius: 999px; padding: 3px 10px; font-size: 0.72em; font-weight: 600; }
 .tag-short { background: rgba(47, 107, 255, 0.12); color: #2f6bff; }
 .tag-video { background: rgba(148, 120, 245, 0.14); color: #7a5cf0; }
