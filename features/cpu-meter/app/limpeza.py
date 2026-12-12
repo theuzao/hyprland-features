@@ -174,7 +174,8 @@ def scan(deadline_seconds=6.0):
             note="Pede senha de administrador",
         ))
 
-    return targets
+    # Um alvo sem nada a liberar é ruído na lista.
+    return [target for target in targets if target.size > 0]
 
 
 def entry_size(path):

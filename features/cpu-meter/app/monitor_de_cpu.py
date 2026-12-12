@@ -101,11 +101,11 @@ class PerformancePage(Gtk.ScrolledWindow):
         header, _ = card_header("CPU", sampler.model, live=True)
         cpu_card.append(header)
 
-        self.usage = DotText("0%", dot_size=7)
+        self.usage = DotText("0%", dot_size=6)
         self.usage.set_halign(Gtk.Align.START)
         cpu_card.append(self.usage)
 
-        self.graph = DotGraph(rows=15)
+        self.graph = DotGraph(rows=12)
         cpu_card.append(self.graph)
 
         grid = Gtk.Box(spacing=10, homogeneous=True)
@@ -144,7 +144,7 @@ class PerformancePage(Gtk.ScrolledWindow):
         memory_header.insert_child_after(self.memory_detail, memory_header.get_first_child())
         memory_card.append(memory_header)
 
-        self.memory_usage = DotText("0%", dot_size=6)
+        self.memory_usage = DotText("0%", dot_size=5)
         self.memory_usage.set_halign(Gtk.Align.START)
         memory_card.append(self.memory_usage)
         self.memory_bar = DotBar()
@@ -243,7 +243,7 @@ class ProcessPage(Gtk.Box):
         self.order_buttons = {}
         group = None
         for label, key in self.ORDERS:
-            button = Gtk.ToggleButton(label=label, group=group, active=key == self.order)
+            button = Gtk.ToggleButton(label=label, group=group)
             button.add_css_class("pill-button")
             button.connect("toggled", self.on_order_toggled, key)
             toolbar.append(button)
@@ -287,6 +287,7 @@ class ProcessPage(Gtk.Box):
 
         self.list.connect("row-selected", self.on_selected)
         self.on_selected(self.list, None)
+        self.order_buttons[self.order].set_active(True)
 
     def on_order_toggled(self, button, key):
         if button.get_active():
@@ -414,9 +415,12 @@ class CleanupPage(Gtk.Box):
         header, _ = card_header("LIMPEZA", "Cache de memória e arquivos temporários")
         self.append(header)
 
+        total_label = Gtk.Label(label="TOTAL SELECIONADO", xalign=0)
+        total_label.add_css_class("stat-title")
+        self.append(total_label)
         total_row = Gtk.Box(spacing=10, halign=Gtk.Align.START)
-        self.total = DotText("-", dot_size=6)
-        self.total_unit = Gtk.Label(label="", valign=Gtk.Align.END)
+        self.total = DotText("0", dot_size=6)
+        self.total_unit = Gtk.Label(label="B", valign=Gtk.Align.END)
         self.total_unit.add_css_class("unit-label")
         total_row.append(self.total)
         total_row.append(self.total_unit)
@@ -486,8 +490,8 @@ class CleanupPage(Gtk.Box):
         selected = self.selected_targets()
         total = sum(target.size for target in selected)
         number, unit = split_bytes(total)
-        self.total.set_text(number if selected else "-")
-        self.total_unit.set_label(unit if selected else "")
+        self.total.set_text(number)
+        self.total_unit.set_label(unit)
         self.clean_button.set_sensitive(bool(selected) and not self.busy)
 
     def confirm(self):
@@ -537,7 +541,7 @@ class MonitorWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Monitor")
         self.add_css_class("monitor-window")
-        self.set_default_size(860, 720)
+        self.set_default_size(900, 820)
 
         self.cpu = cpu_stats.CpuSampler()
         self.processes = processos.ProcessSampler(self.cpu.threads)
@@ -547,18 +551,20 @@ class MonitorWindow(Adw.ApplicationWindow):
         self.cleanup = CleanupPage(self)
 
         self.stack = Adw.ViewStack()
-        self.stack.add_titled_with_icon(self.performance, "performance", "Desempenho", "power-profile-performance-symbolic")
-        self.stack.add_titled_with_icon(self.process_page, "processes", "Processos", "view-list-ordered-symbolic")
-        self.stack.add_titled_with_icon(self.cleanup, "cleanup", "Limpeza", "edit-clear-all-symbolic")
+        self.stack.add_titled(self.performance, "performance", "Desempenho")
+        self.stack.add_titled(self.process_page, "processes", "Processos")
+        self.stack.add_titled(self.cleanup, "cleanup", "Limpeza")
         self.stack.connect("notify::visible-child", self.on_page_changed)
 
-        header = Adw.HeaderBar()
+        header = Adw.HeaderBar(show_title=False)
         header.add_css_class("flat")
-        switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
-        header.set_title_widget(switcher)
 
-        self.toasts = Adw.ToastOverlay(child=self.stack)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        body.append(self.build_switcher())
+        body.append(self.stack)
+        self.toasts = Adw.ToastOverlay(child=body)
         view = Adw.ToolbarView(content=self.toasts)
+        view.add_css_class("main-surface")
         view.add_top_bar(header)
         self.set_content(view)
 
@@ -572,10 +578,34 @@ class MonitorWindow(Adw.ApplicationWindow):
         self.process_timer = GLib.timeout_add(PROCESS_INTERVAL, self.tick_processes)
         self.connect("close-request", self.on_close)
 
+    def build_switcher(self):
+        box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        box.add_css_class("switcher")
+        self.tabs = {}
+        for name, title in (("performance", "Desempenho"), ("processes", "Processos"), ("cleanup", "Limpeza")):
+            button = Gtk.Button(label=title)
+            button.add_css_class("pill-button")
+            button.connect("clicked", self.on_tab_clicked, name)
+            box.append(button)
+            self.tabs[name] = button
+        self.mark_tab("performance")
+        return box
+
+    def on_tab_clicked(self, _button, name):
+        self.stack.set_visible_child_name(name)
+
+    def mark_tab(self, name):
+        for key, tab in self.tabs.items():
+            if key == name:
+                tab.add_css_class("accent-button")
+            else:
+                tab.remove_css_class("accent-button")
+
     def notify(self, message):
         self.toasts.add_toast(Adw.Toast(title=message, timeout=4))
 
     def on_page_changed(self, *_args):
+        self.mark_tab(self.stack.get_visible_child_name())
         if self.stack.get_visible_child() is self.cleanup and not self.cleanup.targets:
             self.cleanup.scan()
 
@@ -606,30 +636,32 @@ class MonitorWindow(Adw.ApplicationWindow):
 
 STYLE = """
 .monitor-window { background: #1c1c1c; color: #f4f4f4; }
-.monitor-window headerbar { background: transparent; box-shadow: none; padding: 8px 12px 0; border: none; }
-.monitor-window viewswitcher button { color: #8a8a8a; font-family: "Adwaita Mono", monospace;
-                                      font-size: 0.78em; letter-spacing: 0.14em; }
-.monitor-window viewswitcher button:checked { color: #ffffff; }
-.monitor-window viewswitcher button:hover { color: #d6d6d6; }
+.monitor-window headerbar { background: transparent; box-shadow: none; padding: 6px 10px 0;
+                            border: none; min-height: 34px; }
+.main-surface { background: #1c1c1c; }
+.switcher button { min-height: 32px; padding: 4px 16px; }
+.switcher { padding: 2px 0 10px; }
 
 .page-content { padding: 12px 16px 16px; }
-.card-panel { background: #000000; border-radius: 24px; padding: 18px 20px 20px; }
+.card-panel { background: #000000; border-radius: 24px; padding: 16px 20px 18px; }
 
 .card-title { font-family: "Adwaita Mono", monospace; font-size: 0.78em; letter-spacing: 0.22em; color: #ffffff; }
 .card-subtitle { font-size: 0.86em; color: #a6a6a6; }
 .card-footer { font-family: "Adwaita Mono", monospace; font-size: 0.72em; letter-spacing: 0.10em; color: #999999; }
-.unit-label { font-family: "Adwaita Mono", monospace; font-size: 0.84em; letter-spacing: 0.16em; color: #8a8a8a;
-              padding-bottom: 4px; }
+.unit-label { font-family: "Adwaita Mono", monospace; font-size: 1.05em; letter-spacing: 0.14em;
+              color: #c4c4c4; padding-bottom: 3px; }
 
 .stat-title { font-family: "Adwaita Mono", monospace; font-size: 0.68em; letter-spacing: 0.18em; color: #9a9a9a; }
 .stat-value { font-family: "Adwaita Mono", monospace; font-size: 1.04em; letter-spacing: 0.04em;
               font-feature-settings: "tnum"; color: #f4f4f4; }
 
-.pill-button { background: #161616; color: #d8d8d8; border: 1px solid rgba(255,255,255,0.10);
-               border-radius: 999px; box-shadow: none; padding: 6px 16px; min-height: 32px;
+.pill-button { background: #161616; background-image: none; color: #d8d8d8; border: 1px solid rgba(255,255,255,0.10);
+               border-radius: 999px; box-shadow: none; padding: 6px 18px; min-height: 32px;
                font-family: "Adwaita Mono", monospace; font-size: 0.72em; letter-spacing: 0.16em; }
 .pill-button:hover { background: #242424; color: #ffffff; }
-.pill-button:checked, .pill-button.accent-button { background: #ffffff; color: #000000; border-color: #ffffff; }
+.pill-button:checked, .pill-button.accent-button { background: #ffffff; background-image: none;
+                                                   color: #000000; border-color: #ffffff; }
+.pill-button:checked:hover, .pill-button:checked:active { background: #e8e8e8; color: #000000; }
 .pill-button.accent-button:hover { background: #e4e4e4; }
 .pill-button:disabled { color: #5a5a5a; background: #121212; }
 .danger-button { color: #ff5c5c; border-color: rgba(255,92,92,0.35); }
@@ -683,9 +715,11 @@ STYLE = """
 .group-toggle { border-style: dashed; }
 .monitor-window button:focus-visible, .monitor-window entry:focus-visible,
 .monitor-window dropdown > button:focus-visible, .monitor-window row:focus-visible,
-.monitor-window checkbutton:focus-visible, .monitor-window viewswitcher button:focus-visible {
+.monitor-window checkbutton:focus-visible, .switcher button:focus-visible {
     outline: 2px solid #ffffff; outline-offset: -2px; }
-.monitor-window entry:focus-within { border-color: rgba(255,255,255,0.45); }
+.monitor-window entry:focus-within { border-color: rgba(255,255,255,0.45);
+                                     box-shadow: none; outline: none; }
+.monitor-window entry:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
 """
 
 

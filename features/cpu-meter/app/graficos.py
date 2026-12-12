@@ -7,7 +7,7 @@ from gi.repository import Gtk
 
 WHITE = (1.0, 1.0, 1.0)
 ALERT = (0.85, 0.12, 0.14)
-OFF = (1.0, 1.0, 1.0, 0.07)
+OFF = (1.0, 1.0, 1.0, 0.11)
 DIM = (1.0, 1.0, 1.0, 0.30)
 HISTORY = 160
 ALERT_LEVEL = 85
@@ -23,7 +23,7 @@ GLYPHS = {
     "7": ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
     "8": ("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
     "9": ("01110", "10001", "10001", "01111", "00001", "00010", "01100"),
-    "%": ("11001", "11011", "00010", "00100", "01000", "11011", "10011"),
+    "%": ("11001", "11010", "00010", "00100", "01000", "01011", "10011"),
     "°": ("01100", "10010", "10010", "01100", "00000", "00000", "00000"),
     ".": ("00000", "00000", "00000", "00000", "00000", "01100", "01100"),
     ":": ("00000", "01100", "01100", "00000", "01100", "01100", "00000"),
@@ -52,7 +52,7 @@ def dot(context, x, y, size):
 class DotText(Gtk.DrawingArea):
     """Números e rótulos desenhados em matriz de pontos."""
 
-    def __init__(self, text="", dot_size=7, spacing=2, gap=2, color=WHITE, align=0.0):
+    def __init__(self, text="", dot_size=7, spacing=1, gap=2, color=WHITE, align=0.0):
         super().__init__()
         self.text = text
         self.dot_size = dot_size
@@ -96,9 +96,10 @@ class DotText(Gtk.DrawingArea):
 class DotGraph(Gtk.DrawingArea):
     """Histórico de uso em malha de pontos, no estilo de um painel de LEDs."""
 
-    def __init__(self, compact=False, label="", rows=14, dot_size=4):
+    def __init__(self, compact=False, label="", rows=12, dot_size=4):
         super().__init__()
-        self.values = deque([0.0] * HISTORY, maxlen=HISTORY)
+        self.values = deque(maxlen=HISTORY)
+        self.primed = False
         self.compact = compact
         self.label = label
         self.rows = rows
@@ -108,7 +109,11 @@ class DotGraph(Gtk.DrawingArea):
         self.set_draw_func(self.draw)
 
     def push(self, value):
-        self.values.append(max(0.0, min(float(value), 100.0)))
+        value = max(0.0, min(float(value), 100.0))
+        if not self.primed and value > 0:
+            self.values.extend([value] * HISTORY)
+            self.primed = True
+        self.values.append(value)
         self.queue_draw()
 
     def draw(self, _area, context, width, height):
@@ -173,7 +178,7 @@ class DotBar(Gtk.DrawingArea):
 class CoreBars(Gtk.DrawingArea):
     """Uma coluna de pontos por núcleo lógico, com o rótulo abaixo."""
 
-    def __init__(self, threads, rows=12, dot_size=5):
+    def __init__(self, threads, rows=8, dot_size=5):
         super().__init__()
         self.threads = threads
         self.rows = rows

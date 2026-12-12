@@ -6,6 +6,14 @@ Gerenciador de tarefas para Hyprland com interface GTK 4: uso de CPU por núcleo
 
 Os números grandes, os gráficos e as barras são desenhados em matriz de pontos, em preto e branco, com o vermelho reservado para o que exige atenção: o ponto de atividade, um núcleo acima de 85% e o encerramento forçado.
 
+<table>
+  <tr><th>Desempenho</th><th>Processos</th></tr>
+  <tr>
+    <td><img src="screenshots/desempenho.png" width="400" alt="Painel de desempenho com uso da CPU em matriz de pontos, velocidade, temperatura e memória" /></td>
+    <td><img src="screenshots/processos.png" width="400" alt="Lista de processos agrupados por programa, com marcador de maior uso de CPU e de memória" /></td>
+  </tr>
+</table>
+
 ## Páginas
 
 | Página | O que traz |

@@ -59,7 +59,7 @@ def command_line(pid, name):
             return f"{name} {os.path.basename(script)}"[:64]
     program = os.path.basename(parts[0])
     # Chromium rewrites argv, so only trust the first token when it still looks like a path.
-    if program.startswith(name[:8]) and len(program) <= 32:
+    if " " not in program and program.startswith(name[:8]) and len(program) <= 32:
         return program
     return name
 
