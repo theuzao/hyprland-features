@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wasting
+Comment=Tempo em foco por site, aba e aplicativo, só com dados locais
+Exec=env wasting
+Icon=preferences-system-time
+Terminal=false
+Categories=Utility;System;GTK;
+Keywords=tempo;tela;site;aba;navegador;foco;uso;

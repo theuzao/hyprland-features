@@ -1,0 +1,15 @@
+[Unit]
+Description=Coletor do Wasting (tempo em foco no Hyprland)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/wasting-coletor
+Restart=on-failure
+RestartSec=5
+Slice=background.slice
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target

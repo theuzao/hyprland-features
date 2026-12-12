@@ -2,9 +2,9 @@
 
 **🇧🇷 Português (Brasil)** · [🇬🇧 English](README.en.md) · [🇨🇳 简体中文](README.zh-CN.md)
 
-Coleção de ferramentas e configurações para o Hyprland. Hoje traz o Mixer, painel de volume por aplicativo e por saída para PipeWire, e o Monitor, gerenciador de tarefas com CPU, memória, processos e limpeza.
+Coleção de ferramentas e configurações para o Hyprland. Hoje traz o Mixer, painel de volume por aplicativo e por saída para PipeWire, o Monitor, gerenciador de tarefas com CPU, memória, processos e limpeza, e o Wasting, tempo em foco por site e aplicativo.
 
-[Instalar o Mixer](features/mixer/README.md#instalação) · [Instalar o Monitor](features/cpu-meter/README.md#instalação)
+[Instalar o Mixer](features/mixer/README.md#instalação) · [Instalar o Monitor](features/cpu-meter/README.md#instalação) · [Instalar o Wasting](features/wasting/README.md#instalação)
 
 ## Recursos
 
@@ -12,6 +12,7 @@ Coleção de ferramentas e configurações para o Hyprland. Hoje traz o Mixer, p
 | --- | --- | --- |
 | [Mixer](features/mixer/README.md) | Volume por aplicativo e por saída, medidores ao vivo e melhoria de áudio. | GTK 4, PipeWire, **Windows + A** |
 | [Monitor](features/cpu-meter/README.md) | Uso de CPU por núcleo, memória, processos com encerramento e limpeza de cache e temporários. | GTK 4, /proc, **Windows + C** |
+| [Wasting](features/wasting/README.md) | Tempo em foco por site, aba e aplicativo, com favicon e recorte de vídeo curto. | GTK 4, Hyprland IPC, **Windows + T** |
 
 <table>
   <tr><th>Mixer</th><th>Monitor</th></tr>
@@ -30,9 +31,14 @@ features/
 │   ├── hyprland/      Atalho e regra da janela
 │   ├── screenshots/   Capturas da interface
 │   └── install.sh     Instalação para o usuário atual
-└── mixer/
-    ├── app/           Aplicativo, launcher e entrada do menu
-    ├── hyprland/      Atalho e regra da janela
-    ├── screenshots/  Capturas da interface
-    └── install.sh    Instalação para o usuário atual
+├── mixer/
+│   ├── app/           Aplicativo, launcher e entrada do menu
+│   ├── hyprland/      Atalho e regra da janela
+│   ├── screenshots/   Capturas da interface
+│   └── install.sh     Instalação para o usuário atual
+└── wasting/
+    ├── app/           Coletor, aplicativo, serviço e entrada do menu
+    ├── hyprland/      Atalho, regra da janela e início do coletor
+    ├── screenshots/   Capturas da interface
+    └── install.sh     Instalação para o usuário atual
 ```
