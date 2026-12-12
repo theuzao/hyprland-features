@@ -15,21 +15,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import armazenamento
 import favicons
 import navegadores
-from graficos import DotBar, DotText, StatusDot
+from visuais import KIND_COLORS, Ring, SoftBars, StackedBar
 
 APPLICATION_ID = "io.github.theuzao.Wasting"
 REFRESH_INTERVAL = 15000
 KINDS = (
-    ("curto", "VÍDEO CURTO"),
-    ("video", "VÍDEO"),
-    ("site", "SITES"),
-    ("app", "APLICATIVOS"),
+    ("curto", "Vídeo curto", "media-playback-start-symbolic"),
+    ("video", "Vídeo", "camera-video-symbolic"),
+    ("site", "Sites", "web-browser-symbolic"),
+    ("app", "Aplicativos", "view-grid-symbolic"),
 )
 APP_NAMES = {
     "brave-browser": "Brave", "google-chrome": "Google Chrome", "chromium": "Chromium",
     "firefox": "Firefox", "zen": "Zen", "org.kde.dolphin": "Dolphin", "code": "VS Code",
     "code-oss": "VS Code", "kitty": "Kitty", "Spotify": "Spotify", "discord": "Discord",
 }
+WEEKDAYS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
 
 def format_span(seconds):
@@ -37,18 +38,10 @@ def format_span(seconds):
     hours, rest = divmod(seconds, 3600)
     minutes, secs = divmod(rest, 60)
     if hours:
-        return f"{hours}h {minutes:02d}m"
+        return f"{hours}h {minutes:02d}min"
     if minutes:
-        return f"{minutes}m {secs:02d}s"
+        return f"{minutes}min {secs:02d}s"
     return f"{secs}s"
-
-
-def clock_text(seconds):
-    """Número grande: horas e minutos acima de uma hora, minutos e segundos abaixo dela."""
-    total = int(seconds)
-    if total >= 3600:
-        return f"{total // 3600}:{total % 3600 // 60:02d}"
-    return f"{total // 60}:{total % 60:02d}"
 
 
 def clean_label(title):
@@ -57,113 +50,12 @@ def clean_label(title):
 
 
 def pretty_name(name):
-    return APP_NAMES.get(name, name)
-
-
-def card(title=""):
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-    box.add_css_class("card-panel")
-    if title:
-        label = Gtk.Label(label=title, xalign=0)
-        label.add_css_class("card-title")
-        box.append(label)
-    return box
-
-
-def card_header(name, subtitle="", live=False):
-    header = Gtk.Box(spacing=10)
-    titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True)
-    title = Gtk.Label(label=name, xalign=0)
-    title.add_css_class("card-title")
-    titles.append(title)
-    if subtitle:
-        detail = Gtk.Label(label=subtitle, xalign=0, ellipsize=3)
-        detail.add_css_class("card-subtitle")
-        titles.append(detail)
-    header.append(titles)
-    if live:
-        header.append(StatusDot())
-    return header
-
-
-class HourBars(Gtk.DrawingArea):
-    """Uma coluna de pontos por hora do dia, com as marcas de hora embaixo."""
-
-    def __init__(self, rows=9, dot_size=5):
-        super().__init__()
-        self.rows = rows
-        self.dot_size = dot_size
-        self.values = [0.0] * 24
-        self.set_hexpand(True)
-        self.set_content_height(rows * (dot_size + 4) + 18)
-        self.set_draw_func(self.draw)
-
-    def set_values(self, values):
-        self.values = list(values)
-        self.queue_draw()
-
-    def draw(self, _area, context, width, height):
-        from graficos import OFF, WHITE, dot
-
-        peak = max(self.values) or 1.0
-        pitch = self.dot_size + 4
-        column = width / 24
-        for index in range(24):
-            lit = round(self.values[index] / peak * self.rows)
-            center = index * column + column / 2 - self.dot_size / 2
-            for row in range(self.rows):
-                level = self.rows - row
-                context.set_source_rgb(*WHITE) if level <= lit else context.set_source_rgba(*OFF)
-                dot(context, center, row * pitch, self.dot_size)
-            if index % 3 == 0:
-                context.select_font_face("monospace")
-                context.set_font_size(8)
-                context.set_source_rgba(1, 1, 1, 0.30)
-                label = f"{index:02d}"
-                extents = context.text_extents(label)
-                context.move_to(index * column + column / 2 - extents.width / 2, height - 4)
-                context.show_text(label)
-
-
-class DayBars(Gtk.DrawingArea):
-    """Uma coluna por dia da janela de sete dias."""
-
-    def __init__(self, rows=9, dot_size=6):
-        super().__init__()
-        self.rows = rows
-        self.dot_size = dot_size
-        self.values = []
-        self.set_hexpand(True)
-        self.set_content_height(rows * (dot_size + 4) + 18)
-        self.set_draw_func(self.draw)
-
-    def set_values(self, values):
-        self.values = list(values)
-        self.queue_draw()
-
-    def draw(self, _area, context, width, height):
-        from graficos import OFF, WHITE, dot
-
-        if not self.values:
-            return
-        peak = max(seconds for _, seconds in self.values) or 1.0
-        pitch = self.dot_size + 4
-        column = width / len(self.values)
-        weekdays = ("SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM")
-        for index, (day, seconds) in enumerate(self.values):
-            lit = round(seconds / peak * self.rows)
-            center = index * column + column / 2 - self.dot_size / 2
-            for row in range(self.rows):
-                level = self.rows - row
-                context.set_source_rgb(*WHITE) if level <= lit else context.set_source_rgba(*OFF)
-                dot(context, center, row * pitch, self.dot_size)
-            context.select_font_face("monospace")
-            context.set_font_size(8)
-            context.set_source_rgba(1, 1, 1, 0.30)
-            label = weekdays[day.weekday()]
-            extents = context.text_extents(label)
-            context.move_to(index * column + column / 2 - extents.width / 2, height - 4)
-            context.show_text(label)
+    if name in APP_NAMES:
+        return APP_NAMES[name]
+    if "." in name and " " not in name and not name.endswith((".com", ".org", ".net", ".br", ".io", ".dev", ".tv", ".me", ".app")):
+        # Classes no padrão io.github.autor.App ficam legíveis pelo último segmento.
+        return name.rsplit(".", 1)[-1]
+    return name
 
 
 def site_icon(name, size=22):
@@ -177,9 +69,41 @@ def site_icon(name, size=22):
         chosen = next((item for item in candidates if theme.has_icon(item)), "application-x-executable")
         image = Gtk.Image.new_from_icon_name(chosen)
     image.set_pixel_size(size)
-    image.add_css_class("site-icon")
-    image.set_valign(Gtk.Align.CENTER)
-    return image
+    frame = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+    frame.add_css_class("icon-frame")
+    frame.append(image)
+    return frame
+
+
+def kind_icon(key, name, size=14):
+    """Ícone da categoria num badge com a cor da própria fatia."""
+    image = Gtk.Image.new_from_icon_name(name)
+    image.set_pixel_size(size)
+    badge = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+    badge.add_css_class("kind-badge")
+    badge.add_css_class(f"kind-{key}")
+    badge.append(image)
+    return badge
+
+
+def section(classes=()):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    box.add_css_class("section")
+    for name in classes:
+        box.add_css_class(name)
+    return box
+
+
+def heading(title, subtitle=""):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+    label = Gtk.Label(label=title, xalign=0)
+    label.add_css_class("card-title")
+    box.append(label)
+    if subtitle:
+        detail = Gtk.Label(label=subtitle, xalign=0, ellipsize=3)
+        detail.add_css_class("card-subtitle")
+        box.append(detail)
+    return box
 
 
 class SiteRow(Adw.ExpanderRow):
@@ -189,12 +113,13 @@ class SiteRow(Adw.ExpanderRow):
         self.name = name
         self.loaded = False
         self.add_prefix(site_icon(name))
+        if kind in ("curto", "video"):
+            tag = Gtk.Label(label="Vídeo curto" if kind == "curto" else "Vídeo", valign=Gtk.Align.CENTER)
+            tag.add_css_class("tag")
+            tag.add_css_class("tag-short" if kind == "curto" else "tag-video")
+            self.add_suffix(tag)
         value = Gtk.Label(label=format_span(seconds), valign=Gtk.Align.CENTER)
         value.add_css_class("row-value")
-        if kind in ("curto", "video"):
-            tag = Gtk.Label(label="CURTO" if kind == "curto" else "VÍDEO", valign=Gtk.Align.CENTER)
-            tag.add_css_class("row-mark")
-            self.add_suffix(tag)
         self.add_suffix(value)
         self.connect("notify::expanded", self.on_expanded)
 
@@ -219,61 +144,20 @@ class WastingWindow(Adw.ApplicationWindow):
         self.store = armazenamento.Store(read_only=True)
         self.range_days = 1
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        content.append(self.build_switcher())
-
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
         page.add_css_class("page-content")
-
-        total_card = card()
-        total_card.append(card_header("TEMPO EM TELA", "Enquanto a tela esteve ligada", live=True))
-        clock = Gtk.Box(spacing=10, halign=Gtk.Align.START)
-        self.clock = DotText("0:00", dot_size=6)
-        self.clock_unit = Gtk.Label(label="H", valign=Gtk.Align.END)
-        self.clock_unit.add_css_class("unit-label")
-        clock.append(self.clock)
-        clock.append(self.clock_unit)
-        total_card.append(clock)
-        self.hours = HourBars()
-        self.days = DayBars()
-        self.days.set_visible(False)
-        total_card.append(self.hours)
-        total_card.append(self.days)
-        page.append(total_card)
-
-        kind_card = card()
-        kind_card.append(card_header("FORMATO", "Como esse tempo se divide"))
-        self.kind_bar = DotBar(height=14, segments=64)
-        kind_card.append(self.kind_bar)
-        self.kind_row = Gtk.Box(spacing=10, homogeneous=True)
-        self.kind_values = {}
-        for key, label in KINDS:
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            caption = Gtk.Label(label=label, xalign=0)
-            caption.add_css_class("stat-title")
-            value = Gtk.Label(label="--", xalign=0)
-            value.add_css_class("stat-value")
-            box.append(caption)
-            box.append(value)
-            self.kind_row.append(box)
-            self.kind_values[key] = value
-        kind_card.append(self.kind_row)
-        page.append(kind_card)
-
-        list_header = card_header("SITES E APLICATIVOS", "Toque para ver as abas")
-        page.append(list_header)
-        self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.list.add_css_class("site-list")
-        scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, child=self.list)
-        page.append(scroller)
-
-        self.status = Gtk.Label(label="", xalign=0)
-        self.status.add_css_class("card-footer")
-        page.append(self.status)
+        page.append(self.build_top())
+        page.append(self.build_screen_card())
+        page.append(self.build_format_card())
+        page.append(self.build_list())
 
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, child=page)
-        content.append(scroll)
-        self.set_content(self.build_shell(content))
+        header = Adw.HeaderBar(show_title=False)
+        header.add_css_class("flat")
+        view = Adw.ToolbarView(content=scroll)
+        view.add_css_class("main-surface")
+        view.add_top_bar(header)
+        self.set_content(view)
 
         controller = Gtk.EventControllerKey()
         controller.connect("key-pressed", self.on_key)
@@ -283,39 +167,105 @@ class WastingWindow(Adw.ApplicationWindow):
         self.timer = GLib.timeout_add(REFRESH_INTERVAL, self.on_tick)
         self.connect("close-request", self.on_close)
 
-    def build_shell(self, content):
-        header = Adw.HeaderBar(show_title=False)
-        header.add_css_class("flat")
-        view = Adw.ToolbarView(content=content)
-        view.add_css_class("main-surface")
-        view.add_top_bar(header)
-        return view
+    # --- construção ---
 
-    def build_switcher(self):
-        box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
-        box.add_css_class("switcher")
+    def build_top(self):
+        row = Gtk.Box(spacing=12)
+        row.add_css_class("top-row")
+        title = Gtk.Label(label="Wasting", xalign=0, hexpand=True)
+        title.add_css_class("app-title")
+        row.append(title)
+        segmented = Gtk.Box(spacing=4)
+        segmented.add_css_class("segmented")
         self.tabs = {}
-        for days, title in ((1, "Hoje"), (7, "7 dias")):
-            button = Gtk.Button(label=title)
-            button.add_css_class("pill-button")
+        for days, label in ((1, "Hoje"), (7, "7 dias")):
+            button = Gtk.Button(label=label)
+            button.add_css_class("segment")
             button.connect("clicked", self.on_range, days)
-            box.append(button)
+            segmented.append(button)
             self.tabs[days] = button
         self.mark_range(1)
+        row.append(segmented)
+        return row
+
+    def build_screen_card(self):
+        box = section(("section-hero",))
+        top = Gtk.Box(spacing=12)
+        top.append(heading("Tempo em tela", "Enquanto a tela esteve ligada"))
+        box.append(top)
+
+        self.total = Gtk.Label(label="0min", xalign=0)
+        self.total.add_css_class("hero-number")
+        box.append(self.total)
+
+        self.bars = SoftBars()
+        box.append(self.bars)
         return box
+
+    def build_format_card(self):
+        box = section()
+        box.append(heading("Formato", "Como esse tempo se divide"))
+
+        body = Gtk.Box(spacing=20)
+        ring_stack = Gtk.Overlay()
+        self.ring = Ring()
+        self.ring_label = Gtk.Label(label="0%", halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        self.ring_label.add_css_class("ring-value")
+        ring_stack.set_child(self.ring)
+        ring_stack.add_overlay(self.ring_label)
+        ring_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
+        ring_box.append(ring_stack)
+        ring_caption = Gtk.Label(label="vídeo curto")
+        ring_caption.add_css_class("card-subtitle")
+        ring_box.append(ring_caption)
+        body.append(ring_box)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, hexpand=True, valign=Gtk.Align.CENTER)
+        self.stacked = StackedBar()
+        right.append(self.stacked)
+        legend = Gtk.Box(spacing=10, homogeneous=True)
+        self.kind_values = {}
+        for key, label, icon in KINDS:
+            item = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            caption = Gtk.Box(spacing=8)
+            caption.append(kind_icon(key, icon))
+            name = Gtk.Label(label=label, xalign=0, valign=Gtk.Align.CENTER)
+            name.add_css_class("legend-name")
+            caption.append(name)
+            value = Gtk.Label(label="0s", xalign=0)
+            value.add_css_class("legend-value")
+            item.append(caption)
+            item.append(value)
+            legend.append(item)
+            self.kind_values[key] = value
+        right.append(legend)
+        body.append(right)
+        box.append(body)
+        return box
+
+    def build_list(self):
+        box = section()
+        box.append(heading("Sites e aplicativos", "Abra uma linha para ver as abas"))
+        self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.list.add_css_class("site-list")
+        box.append(self.list)
+        self.status = Gtk.Label(label="", xalign=0)
+        self.status.add_css_class("card-subtitle")
+        box.append(self.status)
+        return box
+
+    # --- estado ---
 
     def mark_range(self, days):
         for key, button in self.tabs.items():
             if key == days:
-                button.add_css_class("accent-button")
+                button.add_css_class("segment-active")
             else:
-                button.remove_css_class("accent-button")
+                button.remove_css_class("segment-active")
 
     def on_range(self, _button, days):
         self.range_days = days
         self.mark_range(days)
-        self.hours.set_visible(days == 1)
-        self.days.set_visible(days != 1)
         self.refresh()
 
     def bounds(self):
@@ -332,26 +282,26 @@ class WastingWindow(Adw.ApplicationWindow):
     def refresh(self):
         start, end = self.bounds()
         total = self.store.total(start, end)
-        self.clock.set_text(clock_text(total))
-        self.clock_unit.set_label("H" if total >= 3600 else "MIN")
+        self.total.set_label(format_span(total))
 
         if self.range_days == 1:
-            self.hours.set_values(self.store.by_hour(start, end))
+            hours = self.store.by_hour(start, end)
+            self.bars.set_series(hours, [f"{hour:02d}h" for hour in range(24)])
+            self.bars.label_every = 3
         else:
             per_day = self.store.by_day(start, end)
             today = date.today()
-            self.days.set_values([
-                (today - timedelta(days=offset), per_day.get(today - timedelta(days=offset), 0.0))
-                for offset in range(self.range_days - 1, -1, -1)
-            ])
+            days = [today - timedelta(days=offset) for offset in range(self.range_days - 1, -1, -1)]
+            self.bars.set_series([per_day.get(day, 0.0) for day in days], [WEEKDAYS[day.weekday()] for day in days])
+            self.bars.label_every = 1
 
         kinds = self.store.by_kind(start, end)
-        for key, _ in KINDS:
-            seconds = kinds.get(key, 0.0)
-            self.kind_values[key].set_label(format_span(seconds) if seconds else "--")
+        for key, _, _icon in KINDS:
+            self.kind_values[key].set_label(format_span(kinds.get(key, 0.0)))
+        self.stacked.set_parts([(key, kinds.get(key, 0.0)) for key, _, _icon in KINDS])
         short = kinds.get("curto", 0.0)
-        video = kinds.get("video", 0.0)
-        self.kind_bar.set_values(short / total if total else 0.0, video / total if total else 0.0)
+        self.ring.set_fraction(short / total if total else 0.0)
+        self.ring_label.set_label(f"{short * 100 / total:.0f}%" if total else "0%")
 
         while (row := self.list.get_first_child()) is not None:
             self.list.remove(row)
@@ -381,52 +331,60 @@ class WastingWindow(Adw.ApplicationWindow):
 
 
 STYLE = """
-.wasting-window { background: #1c1c1c; color: #f4f4f4; }
-.wasting-window headerbar { background: transparent; box-shadow: none; padding: 6px 10px 0;
-                            border: none; min-height: 34px; }
-.main-surface { background: #1c1c1c; }
-.switcher { padding: 2px 0 10px; }
-.switcher button { min-height: 32px; padding: 4px 16px; }
+.wasting-window { background: #f1f4f9; color: #0f172a; }
+.wasting-window headerbar { background: transparent; box-shadow: none; border: none;
+                            min-height: 30px; padding: 6px 10px 0; }
+.main-surface { background: #f1f4f9; }
+.page-content { padding: 0 0 24px; }
+.section { padding: 0 18px; }
+.section-hero { padding: 0 18px; }
+.top-row { padding: 14px 18px 2px; }
 
-.page-content { padding: 12px 16px 16px; }
-.card-panel { background: #000000; border-radius: 24px; padding: 16px 20px 18px; }
-.card-title { font-family: "Adwaita Mono", monospace; font-size: 0.78em; letter-spacing: 0.22em; color: #ffffff; }
-.card-subtitle { font-size: 0.86em; color: #a6a6a6; }
-.card-footer { font-family: "Adwaita Mono", monospace; font-size: 0.72em; letter-spacing: 0.10em; color: #999999; }
-.unit-label { font-family: "Adwaita Mono", monospace; font-size: 1.05em; letter-spacing: 0.14em;
-              color: #c4c4c4; padding-bottom: 3px; }
-.stat-title { font-family: "Adwaita Mono", monospace; font-size: 0.68em; letter-spacing: 0.18em; color: #9a9a9a; }
-.stat-value { font-family: "Adwaita Mono", monospace; font-size: 1.04em; color: #f4f4f4; }
+.app-title { font-size: 1.45em; font-weight: 700; color: #0f172a; }
+.card-title { font-size: 1.05em; font-weight: 650; color: #0f172a; }
+.card-subtitle { font-size: 0.86em; color: #64748b; }
+.hero-number { font-size: 2.9em; font-weight: 700; color: #0f172a; }
 
-.pill-button { background: #161616; background-image: none; color: #d8d8d8;
-               border: 1px solid rgba(255,255,255,0.10); border-radius: 999px; box-shadow: none;
-               padding: 6px 18px; min-height: 32px;
-               font-family: "Adwaita Mono", monospace; font-size: 0.72em; letter-spacing: 0.16em; }
-.pill-button:hover { background: #242424; color: #ffffff; }
-.pill-button.accent-button { background: #ffffff; background-image: none; color: #000000; border-color: #ffffff; }
-.pill-button.accent-button:hover { background: #e8e8e8; }
+.kind-badge { border-radius: 9px; padding: 5px; }
+.kind-curto { background: rgba(47, 107, 255, 0.12); color: #2f6bff; }
+.kind-video { background: rgba(148, 120, 245, 0.14); color: #7a5cf0; }
+.kind-site { background: rgba(34, 194, 143, 0.14); color: #12a070; }
+.kind-app { background: rgba(100, 116, 139, 0.14); color: #5c6b80; }
+
+.segmented { background: #e6eaf2; border-radius: 999px; padding: 4px; }
+.segment { background: transparent; background-image: none; box-shadow: none; border: none;
+           border-radius: 999px; padding: 6px 18px; min-height: 32px;
+           color: #64748b; font-size: 0.88em; font-weight: 600; }
+.segment:hover { color: #0f172a; }
+.segment-active { background: #ffffff; color: #0f172a;
+                  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10); }
+
+.ring-value { font-size: 1.15em; font-weight: 700; color: #0f172a; }
+.legend-name { font-size: 0.82em; color: #64748b; }
+.legend-value { font-size: 1.0em; font-weight: 650; color: #0f172a; }
 
 .site-list { background: transparent; }
-.site-list > row { background: #000000; border-radius: 18px; margin-bottom: 6px; }
-.site-list row { min-height: 54px; }
-.site-list title { font-size: 0.96em; color: #ededed; }
-.site-list subtitle { font-family: "Adwaita Mono", monospace; font-size: 0.70em;
-                      letter-spacing: 0.08em; color: #9a9a9a; }
-.title-row { background: #0b0b0b; }
-.row-value { font-family: "Adwaita Mono", monospace; font-size: 0.86em; color: #d2d2d2;
-             padding: 0 4px; }
-.site-icon { border-radius: 6px; }
-.row-mark { font-family: "Adwaita Mono", monospace; font-size: 0.62em; letter-spacing: 0.16em;
-            color: #000000; background: #ffffff; border-radius: 999px; padding: 2px 8px; }
+.site-list > row { background: #ffffff; border-radius: 18px; margin-top: 8px;
+                   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); }
+.site-list row { min-height: 58px; }
+.site-list title { font-size: 0.98em; font-weight: 600; color: #0f172a; }
+.site-list subtitle { font-size: 0.80em; color: #5c6b80; }
+.title-row { background: #f6f8fc; }
+.icon-frame { background: #ffffff; border-radius: 12px; padding: 7px;
+              box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+.row-value { font-size: 0.92em; font-weight: 650; color: #0f172a; padding: 0 6px; }
+.tag { border-radius: 999px; padding: 3px 10px; font-size: 0.72em; font-weight: 600; }
+.tag-short { background: rgba(47, 107, 255, 0.12); color: #2f6bff; }
+.tag-video { background: rgba(148, 120, 245, 0.14); color: #7a5cf0; }
 
-.wasting-window windowcontrols button { background: transparent; color: #9a9a9a;
-                                        min-width: 32px; min-height: 32px; }
-.wasting-window windowcontrols button:hover { color: #ffffff; }
+.wasting-window windowcontrols button { background: transparent; color: #94a3b8;
+                                        min-width: 30px; min-height: 30px; }
+.wasting-window windowcontrols button:hover { color: #0f172a; }
 .wasting-window scrollbar { background: transparent; }
-.wasting-window scrollbar slider { background: rgba(255,255,255,0.14); border: none;
+.wasting-window scrollbar slider { background: rgba(15, 23, 42, 0.18); border: none;
                                    min-width: 8px; min-height: 8px; margin: 3px; }
 .wasting-window button:focus-visible, .wasting-window row:focus-visible {
-    outline: 2px solid #ffffff; outline-offset: -2px; }
+    outline: 2px solid #2f6bff; outline-offset: -2px; }
 """
 
 
@@ -438,7 +396,7 @@ class WastingApp(Adw.Application):
     def on_activate(self, _app):
         window = self.get_active_window()
         if window is None:
-            self.get_style_manager().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+            self.get_style_manager().set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
             css = Gtk.CssProvider()
             css.load_from_string(STYLE)
             Gtk.StyleContext.add_provider_for_display(
